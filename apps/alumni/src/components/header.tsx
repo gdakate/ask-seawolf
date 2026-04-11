@@ -22,10 +22,10 @@ export function Header() {
         {/* Logo */}
         <Link href={isLoggedIn ? "/feed" : "/"} className="flex items-center gap-2 flex-shrink-0">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--accent)] to-sky-400 flex items-center justify-center shadow-sm">
-            <span className="text-white font-black text-[11px] leading-none tracking-tight">SBL</span>
+            <span className="text-white font-black text-[11px] leading-none tracking-tight">SBA</span>
           </div>
           <span className="font-display font-bold text-[var(--text-primary)] text-base">
-            SB<span className="text-[var(--accent)]">-lumni</span>
+            SB<span className="text-[var(--accent)]">-Alumni</span>
           </span>
         </Link>
 
