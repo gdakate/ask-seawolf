@@ -114,28 +114,36 @@ For Ask Seawolf and StudyCoach, register with any `@stonybrook.edu` address.
 
 ---
 
-## AI Provider — Amazon Bedrock
+## Load SBU Data (for real Q&A answers)
 
-This project uses **Amazon Bedrock** for both LLM inference and embeddings.
+The crawled dataset isn't stored in git (~25 MB). Run these once:
 
-| Component | Model | Notes |
-|---|---|---|
-| LLM | `us.anthropic.claude-3-haiku-20240307-v1:0` | Cross-region inference profile |
-| Embeddings | `amazon.titan-embed-text-v2:0` | 1024-dim vectors |
+```bash
+# Crawl stonybrook.edu — up to 5,000 pages (~20 min)
+docker compose exec api python /app/data/crawl_sbu.py
 
-Set the following in `.env`:
-
-```env
-AI_PROVIDER=bedrock
-AWS_REGION=us-east-1
-AWS_ACCESS_KEY_ID=your_key
-AWS_SECRET_ACCESS_KEY=your_secret
-BEDROCK_MODEL_ID=us.anthropic.claude-3-haiku-20240307-v1:0
-BEDROCK_EMBEDDING_MODEL_ID=amazon.titan-embed-text-v2:0
-EMBEDDING_DIMENSIONS=1024
+# Embed and load into the database (~20 min, CPU-only)
+docker compose exec api python -m seed.load_real_data --reload
 ```
 
-Make sure both models are enabled in the AWS Bedrock console under **Model access** for your region.
+---
+
+## AI Provider
+
+Set `AI_PROVIDER` in `.env`:
+
+| Value | LLM | Embeddings | Cost |
+|---|---|---|---|
+| `mock` (default) | none — returns raw retrieved text | — | free |
+| `local` | Ollama / llama3.2 | fastembed / BGE-small | free, offline |
+| `openai` | GPT-4o | text-embedding-3-small | OpenAI pricing |
+| `bedrock` | Claude 3 Sonnet | Titan Text v2 | AWS pricing |
+
+**For local (offline, no API key):**
+```bash
+brew install ollama && ollama serve && ollama pull llama3.2
+# Set AI_PROVIDER=local in .env, then: docker compose up -d api
+```
 
 ---
 
